@@ -1,330 +1,448 @@
-# Taller Inicial de Business Analytics con Excel (Office 365)
+# Taller Práctico: Puertos, Servicios y Análisis de Tráfico de Red con Wireshark
 
-Taller introductorio, paso a paso, para aprender los fundamentos del análisis de datos de negocio (business analytics) usando Microsoft Excel 365, el complemento **Power Query** y las herramientas estadísticas nativas de Excel (**Herramientas para análisis / Análisis de datos** y **Solver**).
+**Especialización en Seguridad de la Información — Curso: Ciberespacio**
 
-El taller está redactado como una guía autocontenida: incluye teoría breve, instrucciones exactas de menú para Office 365 y un conjunto de datos de ejemplo (`data/ventas_ejemplo.csv`) para practicar cada ejercicio.
+Taller 100% práctico: cada concepto se aplica de inmediato en un laboratorio real (contenedores Docker, sin máquinas virtuales y sin direcciones IP que dependan de tu red), y cada actividad está pensada como una tarea de seguridad informática — auditar superficie de ataque, capturar credenciales para demostrar un riesgo, detectar un escaneo, reconstruir un incidente — no como un ejercicio de redes en abstracto. Las citas técnicas siguen el **estilo IEEE** (`[n]`, referencias completas al final).
 
-## Tabla de contenido
-
-1. [Objetivos del taller](#1-objetivos-del-taller)
-2. [Público objetivo y requisitos](#2-público-objetivo-y-requisitos)
-3. [Conjunto de datos de ejemplo](#3-conjunto-de-datos-de-ejemplo)
-4. [Sesión 1 — Fundamentos de Excel para análisis de negocio](#sesión-1--fundamentos-de-excel-para-análisis-de-negocio)
-5. [Sesión 2 — Limpieza y transformación de datos con Power Query](#sesión-2--limpieza-y-transformación-de-datos-con-power-query)
-6. [Sesión 3 — Análisis estadístico con complementos: Análisis de datos y Solver](#sesión-3--análisis-estadístico-con-complementos-análisis-de-datos-y-solver)
-7. [Reto final integrador](#7-reto-final-integrador)
-8. [Checklist de habilidades adquiridas](#8-checklist-de-habilidades-adquiridas)
-9. [Recursos adicionales](#9-recursos-adicionales)
-10. [Estructura del repositorio](#10-estructura-del-repositorio)
-
----
-
-## 1. Objetivos del taller
-
-Al finalizar el taller, el participante estará en capacidad de:
-
-- Organizar datos de negocio en formato de tabla dentro de Excel, aplicando buenas prácticas.
-- Calcular indicadores básicos con fórmulas nativas de Excel.
-- Construir tablas y gráficos dinámicos para resumir información.
-- Importar, limpiar y transformar datos "sucios" utilizando Power Query.
-- Activar y usar el complemento **Herramientas para análisis** para calcular estadística descriptiva y construir un histograma.
-- Activar y usar el complemento **Solver** para resolver un problema simple de optimización de negocio.
-- Integrar todo lo anterior en un mini-tablero de análisis.
-
-## 2. Público objetivo y requisitos
-
-Este taller está dirigido a personas sin experiencia previa en análisis de datos que deseen dar sus primeros pasos en business analytics.
-
-Requisitos:
-
-- Microsoft Excel, versión de **Microsoft 365** (de escritorio, Windows o Mac). Los menús descritos corresponden a la interfaz de Office 365; en versiones anteriores (Excel 2016/2019) los nombres de algunos menús pueden variar levemente.
-- No se requiere conocimiento previo de programación ni de estadística avanzada.
-- Conocimientos básicos de manejo de archivos (abrir, guardar, copiar).
-
-No es necesario instalar nada adicional: Power Query, Herramientas para análisis y Solver ya vienen incluidos en Excel 365; solo es necesario activarlos, lo cual se explica en la Sesión 2 y la Sesión 3.
-
-## 3. Conjunto de datos de ejemplo
-
-El archivo [`data/ventas_ejemplo.csv`](data/ventas_ejemplo.csv) contiene un registro de ventas ficticio con las siguientes columnas:
-
-| Columna | Descripción |
+| Campo | Detalle |
 |---|---|
-| `Fecha` | Fecha de la venta (AAAA-MM-DD) |
-| `Region` | Ciudad donde ocurrió la venta |
-| `Producto` | Nombre del producto vendido |
-| `Vendedor` | Nombre de la persona que realizó la venta |
-| `Unidades` | Cantidad de unidades vendidas |
-| `PrecioUnitario` | Precio de venta por unidad (COP) |
+| Duración | 5-6 horas de trabajo práctico continuo |
+| Formato | Un solo recorrido guiado, de principio a fin, con laboratorio Docker integrado |
+| Nivel | Especialización — requiere fundamentos de redes TCP/IP |
+| Laboratorio | 100% en contenedores Docker (`lab/`), sin VM y sin IPs fijas |
 
-El archivo se dejó **intencionalmente con inconsistencias típicas de datos reales**, para que sirvan de material de práctica en la Sesión 2:
+> ⚠️ **Marco ético y legal.** Todo el tráfico que vas a capturar, todos los intentos de conexión Telnet/SSH/FTP y todo el escaneo de puertos de este taller ocurren **dentro de tu propio laboratorio Docker aislado** (`lab/`), en una red sin salida a Internet. No repitas estas prácticas contra sistemas de terceros, redes corporativas de producción o redes públicas: el acceso abusivo a sistemas informáticos y la interceptación de datos están tipificados como delito — en Colombia, por la Ley 1273 de 2009 `[12]`. Verifica el marco equivalente en tu jurisdicción si trabajas fuera de este país.
 
-- Valores de `Region` escritos con distintas combinaciones de mayúsculas y minúsculas, y con espacios extra (por ejemplo `"MEDELLÍN"`, `"  cali  "`).
-- Un nombre de vendedor con espacios adicionales al final.
-- Dos filas duplicadas exactas.
-- Dos celdas vacías en la columna `Unidades`.
-- Un valor negativo por error de digitación en `PrecioUnitario`.
+## Objetivos del taller
 
-Se recomienda descargar este archivo antes de comenzar y guardarlo en una carpeta de trabajo local.
-
----
-
-## Sesión 1 — Fundamentos de Excel para análisis de negocio
-
-**Duración estimada:** 45-60 minutos.
-
-### 1.1 Preparar el archivo de trabajo
-
-1. Se abre Microsoft Excel 365 y se crea un libro en blanco.
-2. Se guarda el libro con el nombre `taller_business_analytics.xlsx` en la carpeta de trabajo.
-3. En una hoja llamada `Datos_Crudos`, se importa el archivo `ventas_ejemplo.csv`: pestaña **Datos > Obtener datos > Desde un archivo > Desde texto/CSV**, se selecciona el archivo y se elige **Cargar**.
-
-> Nota: este mismo archivo se volverá a importar en la Sesión 2, pero esta vez a través de Power Query, para poder limpiarlo antes de cargarlo. En esta primera sesión se trabaja con los datos tal como llegan, para practicar fórmulas básicas.
-
-### 1.2 Buenas prácticas de organización de datos
-
-Antes de analizar cualquier información, conviene verificar que los datos estén en formato "tabular", es decir:
-
-- Una sola fila de encabezados, con un nombre único por columna.
-- Un solo dato por celda (sin celdas combinadas).
-- Un registro por fila (cada fila es una venta).
-- Sin filas ni columnas totalmente vacías intercaladas entre los datos.
-
-El archivo de ejemplo ya cumple con este formato, lo cual permite convertirlo directamente en una tabla de Excel.
-
-### 1.3 Convertir el rango en una Tabla de Excel
-
-1. Se selecciona cualquier celda dentro del rango de datos.
-2. Se aplica el atajo **Ctrl + T** (o **Insertar > Tabla**).
-3. Se confirma que la opción "La tabla tiene encabezados" esté marcada y se acepta.
-4. En la pestaña **Diseño de tabla**, se renombra la tabla como `tblVentas` (campo "Nombre de la tabla" en el extremo izquierdo).
-
-Trabajar con tablas de Excel (en lugar de rangos sueltos) permite que las fórmulas se expandan automáticamente al agregar nuevas filas y facilita referirse a columnas por su nombre.
-
-### 1.4 Fórmulas básicas de análisis
-
-En una hoja nueva llamada `Resumen`, se calculan los siguientes indicadores usando referencias a `tblVentas`:
-
-| Indicador | Fórmula sugerida |
-|---|---|
-| Unidades totales vendidas | `=SUMA(tblVentas[Unidades])` |
-| Precio promedio | `=PROMEDIO(tblVentas[PrecioUnitario])` |
-| Número de ventas registradas | `=CONTARA(tblVentas[Fecha])` |
-| Ventas del producto "Laptop" | `=CONTAR.SI(tblVentas[Producto];"Laptop")` |
-| Unidades vendidas en Bogotá | `=SUMAR.SI(tblVentas[Region];"Bogotá";tblVentas[Unidades])` |
-| Precio unitario máximo | `=MAX(tblVentas[PrecioUnitario])` |
-| Precio unitario mínimo | `=MIN(tblVentas[PrecioUnitario])` |
-
-> Nota: dado que los datos crudos aún contienen inconsistencias de mayúsculas/minúsculas y espacios en `Region`, funciones como `SUMAR.SI` pueden no capturar todas las variantes de una misma ciudad (por ejemplo, no sumarán juntas `"Bogotá"` y `"BOGOTÁ "`). Esta limitación es intencional: sirve para evidenciar, en la práctica, por qué es necesario limpiar los datos antes de analizarlos, tal como se hará en la Sesión 2.
-
-### 1.5 Búsqueda de datos con BUSCARX (o BUSCARV)
-
-Como ejercicio adicional, se crea una pequeña tabla auxiliar en la hoja `Resumen` con dos columnas, `Producto` y `Categoría` (por ejemplo: Laptop-Tecnología, Monitor-Tecnología, Teclado-Accesorios, Mouse-Accesorios, Impresora-Oficina). Luego, en `tblVentas`, se agrega una columna `Categoría` que busca el valor correspondiente:
-
-- En Excel 365: `=BUSCARX([@Producto];TablaAuxiliar[Producto];TablaAuxiliar[Categoría])`
-- Alternativa clásica (también válida en 365): `=BUSCARV([@Producto];TablaAuxiliar;2;FALSO)`
-
-### 1.6 Tabla dinámica básica
-
-1. Se selecciona cualquier celda de `tblVentas`.
-2. Se va a **Insertar > Tabla dinámica** y se elige ubicarla en una hoja nueva llamada `TD_Resumen`.
-3. En el panel de campos, se arrastra `Region` al área de **Filas**, `Producto` al área de **Columnas** y `Unidades` al área de **Valores** (se verifica que agregue como "Suma de Unidades").
-4. Se observa cómo la tabla dinámica resume automáticamente las unidades vendidas por región y producto.
-
-### 1.7 Gráfico dinámico simple
-
-1. Con la tabla dinámica seleccionada, se va a **Analizar tabla dinámica > Gráfico dinámico**.
-2. Se elige un gráfico de columnas agrupadas y se acepta.
-3. Se ajusta el título del gráfico a "Unidades vendidas por región y producto".
-
-Con esto finaliza la Sesión 1: el participante ya cuenta con una tabla estructurada, indicadores básicos y una primera visualización, aunque construidos sobre datos que todavía tienen inconsistencias. La Sesión 2 aborda cómo corregir esas inconsistencias de forma sistemática.
+- Entender qué es un puerto y cómo se clasifican los servicios de red, para poder auditar la superficie de ataque real de un sistema.
+- Manejar Wireshark con soltura: instalación, filtros de captura y de visualización, seguimiento de flujos y estadísticas.
+- Demostrar, con evidencia de tráfico real, por qué Telnet y FTP sin cifrar son un riesgo de seguridad y por qué SSH/SFTP no lo son.
+- Reconocer el patrón de un escaneo de puertos en una captura, con fines defensivos.
+- Analizar el riesgo de gestión de la información que introduce un cliente como FileZilla al generar copias locales fuera de control.
+- Reconstruir, de punta a punta, un incidente simulado: capturarlo, analizarlo, mapearlo a MITRE ATT&CK y redactarlo como informe.
 
 ---
 
-## Sesión 2 — Limpieza y transformación de datos con Power Query
+## Preparación del laboratorio
 
-**Duración estimada:** 60-75 minutos.
+Todo el taller se apoya en un laboratorio Docker reproducible que vive en la carpeta [`lab/`](lab/): cuatro contenedores (un servidor Telnet, uno FTP, uno SSH y una estación de análisis con Wireshark/tshark, Nmap y clientes Telnet/SSH/FTP) conectados en una red interna sin salida a Internet. **No necesitas máquinas virtuales ni averiguar ninguna dirección IP**: dentro del laboratorio, cada equipo se referencia simplemente por su nombre (`telnet-server`, `ftp-server`, `ssh-server`, `analyst`).
 
-### 2.1 ¿Qué es Power Query y cuándo usarlo?
-
-Power Query es el complemento de Excel para conectarse a fuentes de datos, limpiarlas y transformarlas antes de llevarlas a una hoja de cálculo. Es especialmente útil cuando los datos vienen de sistemas externos (como el CSV de este taller) y contienen errores de formato, duplicados o valores faltantes. A diferencia de limpiar los datos manualmente, Power Query registra cada paso aplicado, por lo que el proceso se puede repetir automáticamente cada vez que se actualicen los datos de origen.
-
-En Excel 365, Power Query está integrado de forma nativa en la pestaña **Datos**; no requiere instalación aparte.
-
-### 2.2 Importar el archivo a través de Power Query
-
-1. En el libro `taller_business_analytics.xlsx`, se va a **Datos > Obtener datos > Desde un archivo > Desde texto/CSV**.
-2. Se selecciona nuevamente `ventas_ejemplo.csv`.
-3. En la ventana de vista previa, en lugar de elegir "Cargar", se elige **Transformar datos**. Esto abre el **Editor de Poder Query** (Power Query Editor) sin haber cargado aún los datos a la hoja.
-
-### 2.3 Corregir los tipos de datos
-
-1. En el editor, se revisan los íconos en el encabezado de cada columna, que indican el tipo de dato detectado.
-2. Se verifica que `Fecha` sea de tipo **Fecha**, `Unidades` sea **Número entero** y `PrecioUnitario` sea **Número decimal** o **Número entero**. Si algún tipo es incorrecto, se hace clic derecho en el encabezado de la columna y se elige **Cambiar tipo**, seleccionando el tipo correcto.
-
-### 2.4 Limpiar la columna `Region`
-
-1. Se selecciona la columna `Region`.
-2. Se va a **Transformar > Formato > Recortar** (Trim), para eliminar espacios al inicio y al final de cada valor.
-3. Se va nuevamente a **Transformar > Formato > Poner en mayúsculas cada palabra** (o **Capitalizar cada palabra**), para unificar el uso de mayúsculas y minúsculas (por ejemplo, que `"MEDELLÍN"` y `"medellín"` queden ambas como `"Medellín"`).
-
-### 2.5 Limpiar la columna `Vendedor`
-
-Se repite el paso de **Recortar** (Trim) sobre la columna `Vendedor`, para eliminar los espacios adicionales detectados en algunos nombres.
-
-### 2.6 Eliminar filas duplicadas
-
-1. Se seleccionan todas las columnas (clic en la esquina superior izquierda de la tabla o **Ctrl + A** dentro de la vista de datos).
-2. Se va a **Inicio > Quitar filas > Quitar duplicados**.
-3. Power Query conserva solo la primera aparición de cada fila idéntica.
-
-### 2.7 Tratar los valores faltantes en `Unidades`
-
-Existen dos enfoques válidos; se recomienda usar el primero como práctica inicial:
-
-- **Opción A — Eliminar las filas incompletas:** se hace clic en la flecha del encabezado de `Unidades` y se desmarca la opción `(vacío)` o `null`, dejando fuera esas filas.
-- **Opción B — Rellenar con un valor:** se selecciona la columna `Unidades`, clic derecho, **Reemplazar valores**, y se reemplaza `null` por `0`. Esta opción es útil cuando se quiere conservar el registro de la venta aunque falte el dato de cantidad.
-
-### 2.8 Corregir el valor negativo en `PrecioUnitario`
-
-1. Se va a **Agregar columna > Columna personalizada**.
-2. Se asigna el nombre `PrecioCorregido` y se escribe la fórmula: `= Number.Abs([PrecioUnitario])`.
-3. Esto convierte cualquier valor negativo en positivo, corrigiendo el error de digitación detectado en el conjunto de datos.
-4. Se elimina la columna original `PrecioUnitario` y se renombra `PrecioCorregido` como `PrecioUnitario` (clic derecho sobre el encabezado > **Cambiar nombre**).
-
-### 2.9 Crear una columna calculada: Total de la venta
-
-1. Se va a **Agregar columna > Columna personalizada**.
-2. Se asigna el nombre `Total` y se escribe la fórmula: `= [Unidades] * [PrecioUnitario]`.
-3. Se cambia el tipo de la nueva columna a **Número decimal**.
-
-### 2.10 Cargar los datos limpios a Excel
-
-1. Se va a **Inicio > Cerrar y cargar > Cerrar y cargar en...**.
-2. Se elige la opción **Tabla** y se selecciona ubicarla en una hoja nueva, que se puede renombrar como `Datos_Limpios`.
-3. Se confirma. Power Query crea la tabla depurada en la hoja indicada y deja registrada la consulta (visible en el panel **Consultas y conexiones**).
-
-### 2.11 Actualizar los datos (concepto de refresco)
-
-Uno de los beneficios principales de Power Query es que, si el archivo `ventas_ejemplo.csv` cambia en el futuro (por ejemplo, se agregan nuevas ventas), basta con hacer clic derecho sobre la tabla `Datos_Limpios` y elegir **Actualizar**, o usar **Datos > Actualizar todo**, para que todos los pasos de limpieza se vuelvan a aplicar automáticamente sobre los datos nuevos.
-
-Con esto finaliza la Sesión 2: el participante cuenta ahora con una tabla `Datos_Limpios` confiable, sin duplicados, con textos normalizados y con una columna de `Total` calculada, lista para el análisis estadístico de la Sesión 3.
-
----
-
-## Sesión 3 — Análisis estadístico con complementos: Análisis de datos y Solver
-
-**Duración estimada:** 60-75 minutos.
-
-### 3.1 Activar los complementos de Excel
-
-Los complementos **Herramientas para análisis** (Analysis ToolPak) y **Solver** vienen incluidos en Excel 365, pero no están activados por defecto. Para activarlos:
-
-1. Se va a **Archivo > Opciones**.
-2. En el panel izquierdo, se selecciona **Complementos**.
-3. En la parte inferior, junto a "Administrar", se verifica que esté seleccionado **Complementos de Excel** y se hace clic en **Ir...**.
-4. En la ventana emergente, se marcan las casillas **Herramientas para análisis** y **Solver**.
-5. Se hace clic en **Aceptar**.
-6. Tras la activación, aparece un nuevo grupo llamado **Análisis** dentro de la pestaña **Datos**, con los botones **Análisis de datos** y **Solver**.
-
-### 3.2 Estadística descriptiva
-
-1. Se ubica en la hoja `Datos_Limpios`.
-2. Se va a **Datos > Análisis de datos** y se selecciona **Estadística descriptiva**.
-3. En **Rango de entrada**, se selecciona la columna `Total` (incluyendo el encabezado) y se marca la casilla **Rótulos en la primera fila**.
-4. En **Opciones de salida**, se elige **En una hoja nueva** y se le asigna el nombre `Estadistica_Descriptiva`.
-5. Se marca la casilla **Resumen de estadísticas** y se acepta.
-6. Excel genera automáticamente indicadores como media, mediana, desviación estándar, mínimo, máximo y rango del total de ventas.
-
-Se recomienda que el participante interprete brevemente por escrito, en la misma hoja, qué indican estos resultados sobre el comportamiento de las ventas (por ejemplo: si la media y la mediana están muy alejadas, esto sugiere la presencia de ventas atípicas o "outliers").
-
-### 3.3 Construcción de un histograma
-
-1. Antes de generar el histograma, se define un rango de "clases" (bins) en una columna auxiliar. Por ejemplo, en la hoja `Estadistica_Descriptiva`, se crea una columna `Clases` con los valores: `500000`, `1000000`, `2000000`, `3000000`, `5000000`, `8000000` (límites superiores de cada rango de valor total de venta).
-2. Se va a **Datos > Análisis de datos** y se selecciona **Histograma**.
-3. En **Rango de entrada**, se selecciona la columna `Total` de `Datos_Limpios`.
-4. En **Rango de clases**, se selecciona la columna `Clases` creada en el paso 1.
-5. En **Opciones de salida**, se elige **En una hoja nueva** con el nombre `Histograma_Ventas`, y se marca la casilla **Crear gráfico**.
-6. Se acepta. Excel genera una tabla de frecuencias y un gráfico de barras que muestra cuántas ventas caen dentro de cada rango de valor.
-
-Este histograma permite identificar, por ejemplo, si la mayoría de las ventas del negocio corresponden a montos bajos (accesorios) o si existe un número relevante de ventas de alto valor (equipos como laptops).
-
-### 3.4 Optimización simple con Solver
-
-Solver permite resolver problemas en los que se busca maximizar o minimizar un resultado, sujeto a restricciones. A continuación se plantea un ejercicio simple de mezcla de productos.
-
-**Escenario:** una tienda debe decidir cuántas unidades vender de tres productos (Laptop, Monitor, Teclado) en el próximo mes, con el objetivo de maximizar la utilidad total, sabiendo que:
-
-- La utilidad por unidad es: Laptop = 400.000, Monitor = 90.000, Teclado = 25.000 (valores en COP, usados solo con fines didácticos).
-- La bodega solo tiene capacidad para almacenar 60 unidades en total entre los tres productos.
-- El presupuesto disponible para comprar inventario es de 30.000.000 COP, y el costo de compra por unidad es: Laptop = 2.200.000, Monitor = 500.000, Teclado = 90.000.
-
-**Preparación de la hoja de cálculo** (se sugiere una hoja nueva llamada `Solver_Optimizacion`):
-
-| Celda | Contenido |
-|---|---|
-| B2:B4 | Unidades a vender de Laptop, Monitor y Teclado (celdas variables, inicialmente en 0) |
-| C2:C4 | Utilidad unitaria de cada producto (400000, 90000, 25000) |
-| D2:D4 | Costo unitario de cada producto (2200000, 500000, 90000) |
-| B6 | Utilidad total: `=SUMAPRODUCTO(B2:B4;C2:C4)` |
-| B7 | Unidades totales: `=SUMA(B2:B4)` |
-| B8 | Costo total de inventario: `=SUMAPRODUCTO(B2:B4;D2:D4)` |
-
-**Configuración de Solver:**
-
-1. Se va a **Datos > Solver**.
-2. En **Establecer objetivo**, se selecciona la celda `B6` (Utilidad total) y se marca **Máx**.
-3. En **Cambiando las celdas de variables**, se seleccionan las celdas `B2:B4`.
-4. Se agregan las restricciones con el botón **Agregar**:
-   - `B7 <= 60` (capacidad de bodega)
-   - `B8 <= 30000000` (presupuesto disponible)
-   - `B2:B4 >= 0` (no se pueden vender unidades negativas)
-5. En el método de resolución, se elige **Simplex LP** (adecuado para modelos lineales como este).
-6. Se hace clic en **Resolver**.
-7. En la ventana de resultados, se elige **Mantener la solución de Solver** y se acepta.
-
-Solver devuelve la combinación de unidades de cada producto que maximiza la utilidad total sin exceder ni la capacidad de bodega ni el presupuesto disponible. Se recomienda que el participante pruebe modificar alguna restricción (por ejemplo, aumentar la capacidad de bodega a 80 unidades) y vuelva a ejecutar Solver, para observar cómo cambia la solución óptima.
-
-Con esto finaliza la Sesión 3: el participante ha aplicado estadística descriptiva, ha construido un histograma y ha resuelto un primer problema de optimización de negocio con Solver.
-
----
-
-## 7. Reto final integrador
-
-Como cierre del taller, se propone que el participante construya, en una hoja nueva llamada `Tablero_Final`, un mini-tablero de business analytics que combine lo aprendido en las tres sesiones:
-
-1. Una tabla dinámica basada en `Datos_Limpios` que muestre el total de ventas (`Total`) por `Region` y por `Producto`.
-2. Un gráfico dinámico asociado a esa tabla dinámica.
-3. El resumen de estadística descriptiva de la columna `Total` (puede copiarse desde la hoja `Estadistica_Descriptiva`).
-4. El histograma construido en la Sesión 3.
-5. Un breve texto (3 a 5 líneas) redactado por el participante con las principales conclusiones de negocio observadas en los datos.
-
-## 8. Checklist de habilidades adquiridas
-
-- [ ] Organizar datos en una Tabla de Excel (`Ctrl + T`).
-- [ ] Calcular indicadores con `SUMA`, `PROMEDIO`, `CONTAR.SI`, `SUMAR.SI`, `MAX`, `MIN`.
-- [ ] Buscar datos entre tablas con `BUSCARX` o `BUSCARV`.
-- [ ] Crear una tabla dinámica y su gráfico asociado.
-- [ ] Importar un archivo mediante Power Query.
-- [ ] Aplicar limpieza de texto (Recortar, Capitalizar), quitar duplicados y tratar valores faltantes en Power Query.
-- [ ] Crear columnas personalizadas en Power Query (por ejemplo, con `Number.Abs` o multiplicaciones).
-- [ ] Activar los complementos Herramientas para análisis y Solver.
-- [ ] Generar estadística descriptiva y un histograma.
-- [ ] Configurar y resolver un modelo simple de optimización con Solver.
-
-## 9. Recursos adicionales
-
-- Documentación oficial de Power Query: https://learn.microsoft.com/es-es/power-query/
-- Documentación oficial de Solver: https://support.microsoft.com/es-es/office/definir-y-resolver-un-problema-mediante-solver-5d1a388f-079d-43ac-a7eb-f63e45925040
-- Documentación oficial de Herramientas para análisis: https://support.microsoft.com/es-es/office/usar-las-herramientas-de-análisis-para-realizar-análisis-de-datos-complejos-6c67ccf0-f4a9-487c-8dec-bdb5a2cefab6
-- Guía de funciones de Excel: https://support.microsoft.com/es-es/office/funciones-de-excel-por-categoría-5f91f4e9-7b42-46d2-9bd1-63f26a86c0eb
-
-## 10. Estructura del repositorio
-
-```
-taller-business-analytics-excel/
-├── README.md                 # Este taller, paso a paso
-└── data/
-    └── ventas_ejemplo.csv    # Conjunto de datos de ejemplo usado en los ejercicios
+```bash
+cd lab
+docker compose build
+docker compose up -d
+docker compose exec analyst bash   # aquí ejecutas todo lo que sigue
 ```
 
-Para reutilizar este taller, basta con clonar o descargar el repositorio y abrir Excel 365 siguiendo las instrucciones de cada sesión en el orden presentado.
+Instrucciones completas, credenciales de cada servicio y la opción de usar clientes gráficos reales (FileZilla, PuTTY) contra `localhost` en [`lab/README.md`](lab/README.md).
+
+---
+
+## 1. Puertos y servicios: el mapa de la superficie de ataque
+
+Una dirección IP identifica un equipo, pero un mismo equipo ejecuta simultáneamente muchos servicios (web, correo, SSH…). El **puerto** —un número de 16 bits, 0-65535— es lo que permite entregar el tráfico entrante al proceso correcto. La combinación IP + protocolo de transporte + puerto se llama **socket** `[2][3]`. Estos conceptos corren sobre las capas de enlace definidas por los estándares **IEEE 802** (802.3 Ethernet, 802.11 Wi-Fi), que Wireshark decodifica antes de mostrarte los encabezados IP/transporte donde viven los puertos `[11]`.
+
+**IANA clasifica los puertos en tres rangos** `[1]`:
+
+| Rango | Nombre | Implicación de seguridad |
+|---|---|---|
+| 0 – 1023 | Bien conocidos (*well-known*) | Requieren privilegios de administrador en Unix; suelen ser el primer objetivo de un escaneo. |
+| 1024 – 49151 | Registrados | Servicios de aplicaciones específicas; su presencia inesperada suele delatar software no autorizado. |
+| 49152 – 65535 | Dinámicos/efímeros | Puertos de origen del cliente; en el destino no deberían aparecer como puertos "en escucha". |
+
+**TCP vs UDP**, en una tabla:
+
+| Característica | TCP | UDP |
+|---|---|---|
+| Conexión | *Three-way handshake* (SYN, SYN-ACK, ACK) | Sin conexión |
+| Confiabilidad | Garantiza entrega y orden | No garantiza nada |
+| Casos de uso | HTTP/HTTPS, SSH, FTP, SMTP, RDP | DNS, DHCP, SNMP, VoIP, streaming |
+
+**Servicios y puertos que todo analista debe reconocer de memoria:**
+
+| Puerto | Servicio | Riesgo si está expuesto sin control |
+|---|---|---|
+| 21 / 20 | FTP | Credenciales y datos en texto claro |
+| 22 | SSH / SFTP | Objetivo habitual de fuerza bruta si la autenticación es débil |
+| 23 | Telnet | Texto claro; debería estar deshabilitado en cualquier auditoría |
+| 25 / 587 | SMTP | Relay abierto, suplantación de remitente |
+| 53 | DNS | Túneles DNS, exfiltración, envenenamiento de caché |
+| 80 / 443 | HTTP / HTTPS | Superficie de ataque de aplicaciones web |
+| 445 | SMB | Vector clásico de ransomware y movimiento lateral |
+| 3389 | RDP | Objetivo habitual de fuerza bruta y ransomware |
+| 3306 / 5432 | MySQL / PostgreSQL | Nunca deberían estar expuestos fuera de la red interna |
+
+### Práctica — Auditar tu propia superficie de exposición
+
+Antes de tocar Wireshark, audita qué está realmente escuchando en un sistema — el mismo primer paso que un analista ejecuta en una revisión de hardening.
+
+```bash
+# Linux / dentro del contenedor analyst (para practicar con tu propio equipo anfitrión)
+sudo ss -tulnp
+
+# Windows
+netstat -ano
+```
+
+Por cada puerto en estado `LISTEN`/`LISTENING`, identifica el proceso y compáralo contra la tabla anterior. Cualquier puerto que no reconozcas es candidato a investigación — así es como se detecta software no autorizado o *backdoors* en una auditoría real.
+
+> **Punto de control:** ¿por qué dejar un servicio escuchando en un puerto que nadie usa cuenta como aumento de superficie de ataque, incluso si el servicio "no tiene vulnerabilidades conocidas"?
+
+---
+
+## 2. Wireshark: instalación y manejo esencial
+
+Wireshark captura tráfico usando Npcap (Windows) o libpcap (Linux/macOS) y lo decodifica capa por capa hasta el protocolo de aplicación `[7]`. Es la herramienta estándar de análisis forense, respuesta a incidentes y auditoría de tráfico.
+
+**Instalación — Windows:** descarga el instalador desde wireshark.org, acepta instalar Npcap cuando se solicite, reinicia si lo pide el instalador.
+
+**Instalación — Linux (Debian/Ubuntu):**
+
+```bash
+sudo apt update && sudo apt install wireshark
+sudo usermod -aG wireshark $USER   # permite capturar sin sudo
+# cierra sesión y vuelve a entrar para que el cambio de grupo tome efecto
+```
+
+**Los cinco elementos que vas a usar todo el taller:** lista de interfaces, barra de filtro de visualización, lista de paquetes, panel de detalles (por capas: Frame → Ethernet → IP → TCP/UDP → aplicación) y panel de bytes hexadecimales.
+
+**No confundas los dos tipos de filtro:**
+
+| | Filtro de captura | Filtro de visualización |
+|---|---|---|
+| Cuándo se aplica | Antes de capturar (descarta tráfico) | Después de capturar (solo oculta) |
+| Sintaxis | BPF: `tcp port 80` | Wireshark: `http` |
+
+### Práctica — Primera captura
+
+1. Abre Wireshark, selecciona la interfaz activa e inicia la captura.
+2. Genera tráfico de prueba: `curl http://example.com` o navega a un sitio.
+3. Filtra por `http`, ubica el `GET` y la respuesta `200 OK`.
+4. Detén la captura y guarda como `.pcapng`.
+
+> **Punto de control:** ¿qué diferencia práctica hay entre guardar en `.pcap` y en `.pcapng`, y por qué importa para conservar evidencia forense?
+
+---
+
+## 3. Leer el tráfico como un analista
+
+**Filtros de visualización que vas a usar constantemente** (memorízalos, son tu caja de herramientas real de análisis):
+
+| Filtro | Para qué sirve |
+|---|---|
+| `ip.addr == x.x.x.x` | Aislar todo el tráfico de/hacia un host |
+| `tcp.port == 22` | Aislar tráfico de un puerto específico |
+| `tcp.flags.syn==1 and tcp.flags.ack==0` | Solo intentos de apertura de conexión (clave para detectar escaneos) |
+| `tcp.flags.reset==1` | Conexiones rechazadas o cerradas abruptamente |
+| `http` / `dns` / `arp` / `telnet` / `ftp` | Aislar un protocolo completo |
+| `tcp.analysis.retransmission` | Retransmisiones — síntoma de problemas de red o evasión |
+| `frame contains "password"` | Buscar una cadena en cualquier capa del paquete |
+
+**Follow TCP Stream** (clic derecho sobre un paquete → *Follow* → *TCP Stream*) reconstruye toda la conversación en orden — es la técnica que vas a usar en la sección 4 para demostrar la exposición de credenciales.
+
+**El saludo de tres vías** (SYN → SYN-ACK → ACK) abre toda conexión TCP; un cierre limpio usa `FIN`, uno abrupto o un rechazo usa `RST`. Reconocer este patrón es la base para detectar escaneos en la sección 5.
+
+### Práctica — Capturar y diseccionar una sesión de navegación
+
+1. Inicia una captura, genera una petición web (`curl` o navegador).
+2. Filtra `dns`, observa la consulta y su respuesta.
+3. Filtra `tcp.flags.syn==1 and tcp.flags.ack==0`, ubica el SYN inicial.
+4. Filtra `http`, abre *Follow TCP Stream* y anota qué viaja en texto claro (cabeceras, cookies).
+5. Ve a **Estadísticas → Jerarquía de protocolos** y a **Estadísticas → Conversaciones**: identifica el par host:puerto más activo.
+
+> **Punto de control:** ¿por qué la vista de Conversaciones es una de las primeras herramientas que abre un analista al recibir una alerta de tráfico anómalo?
+
+---
+
+## 4. Telnet vs SSH: el costo real de un protocolo sin cifrar
+
+Telnet (RFC 854 `[4]`) transmite usuario, contraseña y comandos en **texto claro**: cualquiera con visibilidad del segmento de red puede leerlos. SSH (RFC 4251 `[5]`) cifra el canal completo, autentica al servidor mediante su *host key* y verifica la integridad de cada mensaje con HMAC.
+
+### Práctica — Capturar Telnet y exponer credenciales
+
+Dentro del contenedor `analyst` del laboratorio (`lab/`):
+
+```bash
+# 1. Inicia la captura
+tshark -i eth0 -w /work/capturas/telnet.pcapng &
+
+# 2. Conéctate por Telnet al servidor del laboratorio
+telnet telnet-server
+#   usuario: labuser   contraseña: Laboratorio123
+whoami
+exit
+
+# 3. Detén la captura
+kill %1
+```
+
+Abre `telnet.pcapng`, filtra `telnet`, haz *Follow TCP Stream* y localiza el usuario y la contraseña en texto legible.
+
+### Práctica — Repetir la conexión por SSH y contrastar
+
+```bash
+tshark -i eth0 -w /work/capturas/ssh.pcapng &
+ssh labuser@ssh-server   # misma contraseña: Laboratorio123
+kill %1
+```
+
+Intenta *Follow TCP Stream* sobre este tráfico: el contenido es ilegible. Compara ambas capturas en una tabla propia (número de paquetes, tamaño promedio, legibilidad del contenido).
+
+| | Telnet | SSH |
+|---|---|---|
+| Puerto | 23 | 22 |
+| Cifrado | No | Sí |
+| Exposición ante *sniffing* | Alta | Baja |
+| Estado recomendado | Deshabilitar | Estándar obligatorio |
+
+**Mapeo a marcos de seguridad** — así se documenta este hallazgo en un informe profesional, no solo como "buena práctica":
+
+| Marco | Referencia | Por qué aplica |
+|---|---|---|
+| MITRE ATT&CK | [T1040 – Network Sniffing](https://attack.mitre.org/techniques/T1040/) | Técnica que un atacante usaría para capturar las credenciales que acabas de ver en claro. |
+| MITRE ATT&CK | [T1552 – Unsecured Credentials](https://attack.mitre.org/techniques/T1552/) | Cubre credenciales transmitidas o almacenadas sin protección, como en Telnet. |
+| NIST SP 800-53 | AC-17 (Remote Access) `[9]` | Exige controles compensatorios (cifrado, MFA) para todo acceso remoto. |
+| NIST CSF | PR.DS-2 (datos en tránsito protegidos) | Justifica por qué Telnet incumple el objetivo de protección de datos en tránsito. |
+
+**Mitigación:** deshabilitar Telnet en servidores/routers/switches, exigir SSHv2, aplicar MFA en accesos críticos, rotar llaves privadas y monitorear intentos de conexión a los puertos 22/23 en el SIEM.
+
+> **Punto de control:** más allá de "usar SSH", ¿qué otro control (de red, no solo de protocolo) reduciría el impacto si un atacante interceptara tráfico Telnet en un segmento real?
+
+---
+
+## 5. Detectar un escaneo de puertos antes de que sea un incidente
+
+El escaneo de puertos es la fase de reconocimiento de un ataque — y también la primera auditoría que hace un equipo de seguridad sobre su propia red. Nmap `[8]` implementa varias técnicas:
+
+| Técnica | Cómo actúa | Rastro en Wireshark |
+|---|---|---|
+| SYN scan (`-sS`) | Abre a medias (*half-open*) cada puerto | Muchos SYN sin ACK final hacia distintos puertos |
+| Connect scan (`-sT`) | Completa el handshake en cada puerto | Conexiones completas, cerradas rápido |
+| UDP scan (`-sU`) | Evalúa respuestas ICMP "puerto inalcanzable" | Ráfagas UDP + ICMP tipo 3 código 3 |
+
+### Práctica — Generar y detectar un escaneo
+
+```bash
+# En analyst: inicia la captura en el servidor objetivo del laboratorio
+tshark -i eth0 -w /work/capturas/escaneo.pcapng &
+
+# Escanea los tres servicios del laboratorio por nombre, sin IP
+nmap -sS -p 1-1000 telnet-server ftp-server ssh-server
+
+kill %1
+```
+
+Filtra `tcp.flags.syn==1 and tcp.flags.ack==0` y cuenta cuántos puertos distintos contactó el mismo origen en segundos — el indicador más claro de un escaneo. Revisa también **Estadísticas → Gráfico de E/S**: un escaneo se ve como una ráfaga uniforme de paquetes pequeños.
+
+**Mapeo a marcos de seguridad:**
+
+| Marco | Referencia |
+|---|---|
+| MITRE ATT&CK | [T1046 – Network Service Discovery](https://attack.mitre.org/techniques/T1046/) |
+| NIST CSF | DE.CM-1 (la red se monitorea para detectar eventos potenciales) |
+
+**Mitigación:** IDS/IPS con reglas de umbral para barridos, segmentación de red (mínima exposición), *rate limiting* de SYN entrantes, y repetir periódicamente la auditoría de la sección 1 para reducir la superficie real.
+
+> **Punto de control:** ¿qué diferencia esperarías ver en Wireshark entre un escaneo de reconocimiento y un ataque de fuerza bruta contra un solo servicio?
+
+---
+
+## 6. FileZilla y el problema de las copias sin control
+
+FTP (RFC 959 `[6]`) transmite usuario, contraseña y archivos en texto claro por defecto. FileZilla es uno de los clientes FTP/SFTP más usados en entornos corporativos.
+
+| | FTP | FTPS | SFTP |
+|---|---|---|---|
+| Cifrado | No | Sí | Sí |
+| Compatibilidad con firewalls | Compleja | Compleja | Sencilla (un solo puerto) |
+| Recomendación | Evitar | Aceptable si SFTP no es viable | Preferido |
+
+### Práctica — Capturar una sesión FTP con credenciales en claro
+
+**Opción CLI (dentro de `analyst`):**
+
+```bash
+tshark -i eth0 -w /work/capturas/ftp.pcapng &
+ftp ftp-server
+#   usuario: ftpuser   contraseña: Laboratorio123
+ls
+bye
+kill %1
+```
+
+**Opción con la aplicación real de FileZilla** (desde tu equipo, sin IP de red — conecta a `localhost:2121`, ver [`lab/README.md`](lab/README.md)).
+
+Filtra `ftp`, abre *Follow TCP Stream* del canal de control y localiza los comandos `USER` y `PASS` en texto legible. Repite la conexión apuntando a `ssh-server` en modo SFTP y compara.
+
+### El riesgo que el cifrado por sí solo no resuelve
+
+Cifrar el canal (SFTP) no elimina el problema de fondo: **cada descarga crea una copia local del archivo fuera del repositorio central**, rompiendo el principio de fuente única de verdad y generando riesgos alineados con la gestión de activos de información de ISO/IEC 27001:2022 `[10]`:
+
+- Descontrol de versiones — coexisten copias potencialmente desactualizadas.
+- Fuga de información — las copias locales no heredan los controles de acceso ni el cifrado en reposo del repositorio central.
+- *Shadow IT* de facto y datos residuales en equipos desvinculados sin proceso de borrado.
+
+**Mitigación:** migrar a plataformas con control de versiones (DMS/ECM) en vez de descargas completas, políticas de descarga controlada con expiración, DLP correlacionando eventos con los puertos 21/22/990 en el SIEM, y capacitación sobre el uso autorizado de clientes de transferencia.
+
+> **Punto de control:** ¿por qué un hallazgo de "FTP sin cifrar" en un informe de auditoría debería documentarse como dos riesgos distintos — confidencialidad en tránsito y gestión de activos de información — y no como uno solo?
+
+---
+
+## 7. Laboratorio final — Reconstruir un incidente desde cero
+
+Cierra el taller aplicando todo lo anterior a un caso realista: vas a generar tú mismo el tráfico de un incidente (reconocimiento + fuerza bruta + acceso logrado) dentro del laboratorio, capturarlo sin saber de antemano el resultado exacto, y analizarlo como si te lo hubiera entregado un SOC.
+
+```bash
+# 1. Inicia la captura
+tshark -i eth0 -w /work/capturas/incidente.pcapng &
+
+# 2. Dispara la simulación (reconocimiento + fuerza bruta + acceso logrado)
+bash /work/scripts/simular_incidente.sh
+
+# 3. Detén la captura
+kill %1
+```
+
+**Guía de análisis** — trabaja `incidente.pcapng` en Wireshark y responde, con evidencia (número de paquete, marca de tiempo, filtro usado):
+
+1. **Reconocimiento:** ¿qué filtro te permite aislar el escaneo inicial? ¿Qué puertos fueron sondeados?
+2. **Acceso inicial:** ¿cuántos intentos de autenticación fallidos por Telnet hay antes del exitoso? Extráelos con *Follow TCP Stream*.
+3. **Línea de tiempo:** construye una tabla `hora — evento — paquete(s)` desde el primer SYN del escaneo hasta el comando `whoami` ejecutado tras el acceso logrado.
+4. **Indicadores de compromiso (IOC):** usuario comprometido, servicio afectado, comandos ejecutados tras el acceso.
+5. **Mapeo MITRE ATT&CK:** T1046 (reconocimiento), intento de fuerza bruta ([T1110](https://attack.mitre.org/techniques/T1110/)), acceso con credenciales válidas ([T1078](https://attack.mitre.org/techniques/T1078/)).
+6. **Informe de incidente:** redacta un informe breve (resumen ejecutivo, línea de tiempo, IOC, técnicas MITRE ATT&CK identificadas, recomendaciones de contención) usando la plantilla de [`plantillas/bitacora-laboratorio.md`](plantillas/bitacora-laboratorio.md).
+
+> Este es exactamente el flujo de trabajo de un analista de nivel 1-2 en un SOC ante una alerta: capturar/recibir evidencia, reconstruir la línea de tiempo, extraer IOC, mapear a un marco de referencia y comunicar el hallazgo.
+
+---
+
+## Checklist de hardening de servicios de red
+
+Resultado práctico que puedes aplicar de inmediato en cualquier sistema que audites, construido directamente sobre lo trabajado en este taller:
+
+- [ ] Inventariar todos los puertos en estado `LISTEN`/`LISTENING` y justificar cada uno (sección 1).
+- [ ] Deshabilitar Telnet; permitir únicamente SSHv2 para acceso remoto administrativo.
+- [ ] Deshabilitar FTP sin cifrar; migrar a SFTP o a una plataforma de gestión documental centralizada.
+- [ ] Exigir autenticación por llave y/o MFA en SSH; deshabilitar `PermitRootLogin`.
+- [ ] Cerrar o filtrar por firewall cualquier puerto de base de datos (3306, 5432…) que no necesite exposición fuera de la red interna.
+- [ ] Configurar alertas de IDS/IPS para patrones de escaneo (múltiples SYN sin ACK hacia un mismo destino).
+- [ ] Registrar y monitorear en el SIEM los intentos de conexión a los puertos 22, 23, 21 y 3389.
+- [ ] Documentar cada hallazgo con su técnica MITRE ATT&CK y su control NIST CSF/800-53 correspondiente (ver tablas de las secciones 4 y 5).
+
+## Entregable y evaluación
+
+**Entregable:** la bitácora de laboratorio completa ([`plantillas/bitacora-laboratorio.md`](plantillas/bitacora-laboratorio.md)) con evidencia (`.pcapng`, capturas de pantalla) y respuestas de las secciones 1 a 7, incluyendo el informe de incidente de la sección 7.
+
+| Criterio | Descripción | Puntaje |
+|---|---|---|
+| Evidencia de laboratorio | Capturas `.pcapng` y capturas de pantalla de cada práctica (secciones 1-6) | 25 |
+| Dominio teórico | Conceptos de puertos, TCP/UDP y servicios de red | 15 |
+| Análisis de tráfico | Uso correcto de filtros y correcta interpretación de las capturas | 15 |
+| Caso Telnet vs SSH | Comparación técnica y mapeo a MITRE ATT&CK/NIST | 10 |
+| Caso FileZilla / gestión de la información | Diagnóstico y mitigaciones propuestas | 10 |
+| Laboratorio final de incidente | Línea de tiempo, IOC, mapeo MITRE ATT&CK e informe (sección 7) | 20 |
+| Ética y buenas prácticas | Cumplimiento del marco ético/legal durante todo el taller | 5 |
+| **Total** | | **100** |
+
+---
+
+## Anexos
+
+### Glosario
+
+| Término | Definición |
+|---|---|
+| Socket | IP + protocolo de transporte + puerto: identificador único de un extremo de comunicación. |
+| BPF | Sintaxis de los filtros de captura de Wireshark/tcpdump. |
+| IOC | *Indicator of Compromise*: dato observable que evidencia una posible intrusión. |
+| SGSI | Sistema de Gestión de Seguridad de la Información (familia ISO/IEC 27000). |
+| DLP | *Data Loss Prevention*: controles para prevenir la fuga de información. |
+
+### Cheatsheet de filtros de Wireshark
+
+```text
+ip.addr == x.x.x.x                         Tráfico de/hacia un host
+tcp.port == 443                            Tráfico en un puerto específico
+tcp.flags.syn==1 and tcp.flags.ack==0       Solo SYN (inicio de conexión / escaneo)
+tcp.flags.reset==1                          Conexiones rechazadas/cerradas
+http / dns / arp / telnet / ftp             Aislar un protocolo
+tcp.analysis.retransmission                 Retransmisiones
+frame contains "texto"                      Buscar texto en cualquier capa
+!(arp or dns)                               Excluir un tipo de tráfico
+```
+
+### Resumen de mapeo a marcos de seguridad
+
+| Práctica del taller | MITRE ATT&CK | NIST |
+|---|---|---|
+| Captura Telnet (sección 4) | T1040, T1552 | SP 800-53 AC-17, CSF PR.DS-2 |
+| Escaneo de puertos (sección 5) | T1046 | CSF DE.CM-1 |
+| Laboratorio de incidente (sección 7) | T1046, T1110, T1078 | CSF DE.AE (análisis de eventos) |
+
+### Marco legal de referencia
+
+En Colombia, la Ley 1273 de 2009 tipifica el acceso abusivo a sistemas informáticos, la interceptación de datos y la violación de datos personales `[12]`. Verifica el marco equivalente de tu jurisdicción antes de replicar cualquiera de estas prácticas fuera del laboratorio aislado de este repositorio.
+
+---
+
+## Referencias
+
+Estilo IEEE, citadas en el cuerpo del documento.
+
+`[1]` Internet Assigned Numbers Authority (IANA), "Service Name and Transport Protocol Port Number Registry," IANA, 2024. [Online]. Disponible: https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml
+
+`[2]` W. Eddy, Ed., "Transmission Control Protocol (TCP)," RFC 9293, Internet Engineering Task Force (IETF), ago. 2022.
+
+`[3]` J. Postel, "User Datagram Protocol," RFC 768, IETF, ago. 1980.
+
+`[4]` J. Postel y J. Reynolds, "Telnet Protocol Specification," RFC 854, IETF, may. 1983.
+
+`[5]` T. Ylonen y C. Lonvick, "The Secure Shell (SSH) Protocol Architecture," RFC 4251, IETF, ene. 2006.
+
+`[6]` J. Postel, "File Transfer Protocol (FTP)," RFC 959, IETF, oct. 1985.
+
+`[7]` Wireshark Foundation, "Wireshark User's Guide," Wireshark, 2024. [Online]. Disponible: https://www.wireshark.org/docs/wsug_html_chunked/
+
+`[8]` G. Lyon, *Nmap Network Scanning: The Official Nmap Project Guide to Network Discovery and Security Scanning*. Sunnyvale, CA, EE. UU.: Insecure.Com LLC, 2009.
+
+`[9]` National Institute of Standards and Technology (NIST), "Security and Privacy Controls for Information Systems and Organizations," NIST Special Publication 800-53, Rev. 5, Gaithersburg, MD, EE. UU., sep. 2020.
+
+`[10]` International Organization for Standardization, *ISO/IEC 27001:2022 — Information Security, Cybersecurity and Privacy Protection — Information Security Management Systems — Requirements*. Ginebra, Suiza: ISO, 2022.
+
+`[11]` IEEE, "IEEE Standard for Ethernet," IEEE Std 802.3-2022, 2022.
+
+`[12]` Congreso de la República de Colombia, "Ley 1273 de 2009, por medio de la cual se modifica el Código Penal, se crea un nuevo bien jurídico tutelado denominado 'de la protección de la información y de los datos' y se preservan integralmente los sistemas que utilicen las tecnologías de la información y las comunicaciones," Diario Oficial, Bogotá, Colombia, ene. 2009.
+
+`[13]` MITRE Corporation, "MITRE ATT&CK®," 2024. [Online]. Disponible: https://attack.mitre.org/
+
+---
+
+## Estructura del repositorio
+
+```text
+.
+├── README.md              → este archivo: el taller completo
+├── LICENSE                → CC BY 4.0
+├── lab/                   → laboratorio Docker (servidores + estación de análisis)
+│   ├── docker-compose.yml
+│   ├── telnet-server/ ftp-server/ ssh-server/ analyst/
+│   └── scripts/simular_incidente.sh
+├── plantillas/
+│   └── bitacora-laboratorio.md   → plantilla del entregable
+├── material/
+│   └── Taller_Puertos_Servicios_Wireshark.docx   → versión Word
+└── capturas/               → aquí guardas tus .pcapng (ignorado por git salvo .gitkeep)
+```
+
+## Publicar este repositorio en GitHub
+
+```bash
+git remote add origin https://github.com/tu-usuario/taller-puertos-servicios-wireshark.git
+git branch -M main
+git push -u origin main
+```
+
+## Licencia
+
+[Creative Commons Attribution 4.0 (CC BY 4.0)](LICENSE).
