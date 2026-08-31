@@ -56,13 +56,15 @@ El archivo [`data/ventas_ejemplo.csv`](data/ventas_ejemplo.csv) contiene un regi
 | `Unidades` | Cantidad de unidades vendidas |
 | `PrecioUnitario` | Precio de venta por unidad (COP) |
 
-El archivo se dejó **intencionalmente con inconsistencias típicas de datos reales**, para que sirvan de material de práctica en la Sesión 2:
+El archivo contiene **426 registros** de ventas, correspondientes a 7 productos, 6 ciudades y 6 vendedores, distribuidos a lo largo de 18 meses (enero de 2025 a junio de 2026). Este volumen es suficiente para que las tablas dinámicas, el histograma y el ejercicio de Solver arrojen resultados representativos, en lugar de una muestra demasiado pequeña.
 
-- Valores de `Region` escritos con distintas combinaciones de mayúsculas y minúsculas, y con espacios extra (por ejemplo `"MEDELLÍN"`, `"  cali  "`).
-- Un nombre de vendedor con espacios adicionales al final.
-- Dos filas duplicadas exactas.
-- Dos celdas vacías en la columna `Unidades`.
-- Un valor negativo por error de digitación en `PrecioUnitario`.
+Además, el archivo se dejó **intencionalmente con inconsistencias típicas de datos reales**, para que sirvan de material de práctica en la Sesión 2:
+
+- 16 valores de `Region` escritos con combinaciones de mayúsculas y minúsculas distintas, y con espacios extra (por ejemplo `"MEDELLÍN"`, `"  cali  "`).
+- 5 nombres de `Vendedor` con espacios adicionales al final.
+- 6 filas duplicadas exactas.
+- 6 celdas vacías en la columna `Unidades`.
+- 4 valores negativos por error de digitación en `PrecioUnitario`.
 
 Se recomienda descargar este archivo antes de comenzar y guardarlo en una carpeta de trabajo local.
 
@@ -118,7 +120,7 @@ En una hoja nueva llamada `Resumen`, se calculan los siguientes indicadores usan
 
 ### 1.5 Búsqueda de datos con BUSCARX (o BUSCARV)
 
-Como ejercicio adicional, se crea una pequeña tabla auxiliar en la hoja `Resumen` con dos columnas, `Producto` y `Categoría` (por ejemplo: Laptop-Tecnología, Monitor-Tecnología, Teclado-Accesorios, Mouse-Accesorios, Impresora-Oficina). Luego, en `tblVentas`, se agrega una columna `Categoría` que busca el valor correspondiente:
+Como ejercicio adicional, se crea una pequeña tabla auxiliar en la hoja `Resumen` con dos columnas, `Producto` y `Categoría` (por ejemplo: Laptop-Tecnología, Monitor-Tecnología, Teclado-Accesorios, Mouse-Accesorios, Impresora-Oficina, Audífonos-Accesorios, Webcam-Tecnología). Luego, en `tblVentas`, se agrega una columna `Categoría` que busca el valor correspondiente:
 
 - En Excel 365: `=BUSCARX([@Producto];TablaAuxiliar[Producto];TablaAuxiliar[Categoría])`
 - Alternativa clásica (también válida en 365): `=BUSCARV([@Producto];TablaAuxiliar;2;FALSO)`
